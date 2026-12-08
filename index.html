@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Muhabbet — Arkadaşlarınla sohbet et</title>
+    <script>
+      // Kayıtlı açık / koyu tercihini sayfa çizilmeden uygula (beyaz bir parlama olmasın).
+      try {
+        var t = localStorage.getItem('muhabbet.theme');
+        var dark = t === 'dark' || ((t === null || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
+    <link rel="icon" href="./favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // GitHub Pages "Deploy from a branch" ile ham kaynak yayınlanırsa (derlenmemiş index.html) site
+      // açılmaz / 404 verir. Bu durumu fark edip ne yapılacağını söyle. Derlenmiş sitede çalışmaz.
+      (function () {
+        var host = location.hostname;
+        var rawSource = document.querySelector('script[src$="/src/main.tsx"]');
+        if (rawSource && /github\.io$/.test(host)) {
+          document.body.innerHTML =
+            '<div style="font-family:system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:1.5rem;line-height:1.5">' +
+            '<h1 style="font-size:1.4rem">Site derlenmeden yayınlanmış</h1>' +
+            '<p>GitHub Pages ham kaynak dosyalarını sunuyor. Depoda <b>Settings → Pages → Build and deployment → Source</b> ' +
+            'ayarını <b>GitHub Actions</b> yap, sonra <b>Actions</b> sekmesinde yayın akışının yeşil bittiğini kontrol et.</p></div>';
+        }
+      })();
+    </script>
+  </body>
+</html>
