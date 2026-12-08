@@ -1,0 +1,70 @@
+name: Ege
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://ypwuzximqvvayniokrsd.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_5qfxFsdOq6cxIjFu9dtTjw_EUSiufny
+      PAGES_BASE: ${{ vars.PAGES_BASE }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Supabase değişkenleri tanımlı mı?
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY tanımlı değil."
+            exit 1
+          fi
+
+      - name: Sitenin taban yolunu belirle
+        run: |
+          REPO="${GITHUB_REPOSITORY#*/}"
+          if [ -n "$PAGES_BASE" ]; then
+            BASE="$PAGES_BASE"
+          elif [[ "$REPO" == *.github.io ]]; then
+            BASE="/"
+          else
+            BASE="/${REPO}/"
+          fi
+          echo "VITE_BASE=$BASE" >> "$GITHUB_ENV"
+          echo "Taban yol: $BASE"
+
+      - run: npm install --no-audit --no-fund
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
